@@ -158,19 +158,20 @@ def _add_days(d: str, n: int) -> str:
 def _fiscal_label(end: str, fye: str | None, quarterly: bool) -> str:
     y, m = int(end[:4]), int(end[5:7])
     fm = int(fye[:2]) if fye and fye[:2].isdigit() else 12
-    # Fiscal years ending in the first days of a month (52/53-week years) belong to the prior month.
-    if int(end[8:10]) <= 7 and not quarterly:
-        m = 12 if m == 1 else m - 1
+    # Periods ending in the first days of a month (52/53-week years) belong to the prior month,
+    # and one ending in early January belongs to the prior year.
+    if int(end[8:10]) <= 7:
+        y, m = (y - 1, 12) if m == 1 else (y, m - 1)
     if not quarterly:
         return f"FY{y}"
-    qm = m if int(end[8:10]) > 7 else (12 if m == 1 else m - 1)
+    qm = m
     ahead = (fm - qm) % 12
     q = 4 - round(ahead / 3)
     fy = y + (1 if qm > fm else 0)
     return f"Q{q} FY{str(fy)[2:]}" if 1 <= q <= 4 else end
 
 
-@memoize("fin:v4", 6 * HOUR)
+@memoize("fin:v5", 6 * HOUR)
 async def statements(cik: int) -> dict:
     cf = await sec.get_json(f"https://data.sec.gov/api/xbrl/companyfacts/CIK{sec.cik10(cik)}.json", 6 * HOUR)
     facts = cf.get("facts", {})
