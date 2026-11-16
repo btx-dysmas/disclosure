@@ -180,5 +180,5 @@ Disclosure is an educational project. It presents SEC filings as filed and is no
 
 ## Author
 
-**Noah Williams** (Dysmas Anastasiou)
+**Dysmas Anastasiou**
 Email: noah.w.williams@protonmail.com
