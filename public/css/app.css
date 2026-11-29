@@ -46,31 +46,31 @@
 /* Dark theme: same structure, colors tuned for long reading on a dark background. */
 html.dark {
   color-scheme: dark;
-  --bar: #0b1322;
-  --accent: #9dbbe8;
-  --fill: #2f5a99;
-  --fill-2: #3a69ad;
-  --link: #8fb3e8;
-  --ink: #e2e6ec;
-  --ink-2: #b2bac6;
-  --ink-3: #8a93a1;
-  --doc-ink: #d6dbe2;
-  --line: #2e3643;
-  --line-2: #242b36;
-  --edge: #3b4554;
-  --page: #0e1319;
-  --panel: #151b23;
-  --input: #10151c;
-  --head: #1a212b;
-  --hover: #1b222d;
-  --tab-hover: #1d2530;
+  --bar: #161616;
+  --accent: #7cc4b2;
+  --fill: #2f7d6d;
+  --fill-2: #378b79;
+  --link: #8fd3bd;
+  --ink: #e6e6e6;
+  --ink-2: #b4b4b4;
+  --ink-3: #8c8c8c;
+  --doc-ink: #dadada;
+  --line: #303030;
+  --line-2: #262626;
+  --edge: #3d3d3d;
+  --page: #111111;
+  --panel: #191919;
+  --input: #141414;
+  --head: #1f1f1f;
+  --hover: #202020;
+  --tab-hover: #232323;
   --pos: #5cc592;
   --pos-bg: #15301f;
   --neg: #f0837a;
   --neg-bg: #3a1c19;
   --warn: #e3b866;
   --warn-bg: #3a2e14;
-  --quiet-bg: #222a35;
+  --quiet-bg: #262626;
   --ins-bg: #173a26;
   --ins-ink: #9be0b8;
   --del-bg: #45201c;
@@ -78,13 +78,13 @@ html.dark {
   --cmp-add: #132219;
   --cmp-del: #241514;
   --cmp-chg: #211e12;
-  --fig-bg: #1d3150;
-  --fig-ink: #b9d2f5;
+  --fig-bg: #18322c;
+  --fig-ink: #a8e2d2;
   --mark: #5e4f12;
   --mark-on: #8f7211;
-  --sel: #1c2a3e;
-  --focus: #5f88c6;
-  --heat-rgb: 108, 152, 222;
+  --sel: #1b2724;
+  --focus: #4f9a84;
+  --heat-rgb: 79, 179, 156;
 }
 
 * { box-sizing: border-box; }
@@ -360,6 +360,7 @@ span.fig { background: var(--fig-bg); color: var(--fig-ink); border-radius: 1px;
   .cmp-row .l { border-right: 0; border-bottom: 1px dashed var(--line); }
 }
 .grid.nowrap-first td:first-child { white-space: nowrap; }
-html.dark .omni input { border-color: #33405a; }
+html.dark .omni input { border-color: #3a3a3a; }
+html.dark .c-results .dot { background: #a3a3a3; }
 .grid.kf th, .grid.kf td { padding-left: 8px; padding-right: 8px; }
 .grid.kf td.c { padding-left: 4px; padding-right: 10px; }
