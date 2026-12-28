@@ -3,8 +3,6 @@ from __future__ import annotations
 
 import re
 
-from lxml import etree
-
 from . import sec
 from .sec import DAY, HOUR
 from .store import memoize
@@ -58,7 +56,7 @@ async def structure(cik: int, accession: str) -> dict:
         raw = await sec.get(sec.archive_url(cik, accession, "FilingSummary.xml"), DAY * 30)
     except sec.NotFound:
         return {"reports": [], "stats": None, "reason": "This filing has no XBRL financial data."}
-    root = etree.fromstring(raw, etree.XMLParser(recover=True))
+    root = sec.xml(raw, recover=True)
     reports = []
     for r in root.iter("Report"):
         name = r.findtext("HtmlFileName") or r.findtext("XmlFileName")

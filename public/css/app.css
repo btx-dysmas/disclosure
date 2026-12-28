@@ -189,7 +189,7 @@ textarea.field { height: auto; padding: 6px 8px; line-height: 1.45; resize: vert
 .co .facts { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--ink-2); font-size: 12.5px; }
 .co .facts span b { font-weight: 500; color: var(--ink-3); margin-right: 4px; }
 .co .actions { margin-left: auto; display: flex; gap: 8px; }
-.tabs { display: flex; gap: 2px; overflow-x: auto; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+.tabs { display: flex; gap: 2px; overflow-x: auto; border-bottom: 1px solid var(--line); margin-bottom: 14px; overflow-y: hidden; scrollbar-width: none; }
 .tabs a { padding: 7px 11px 8px; color: var(--ink-2); font-size: 13px; white-space: nowrap; border-bottom: 2px solid transparent; margin-bottom: -1px; }
 .tabs a:hover { color: var(--ink); text-decoration: none; background: var(--tab-hover); }
 .tabs a.on { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }

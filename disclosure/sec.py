@@ -9,9 +9,11 @@ from __future__ import annotations
 
 import asyncio
 import os
+import re
 import time
 
 import httpx
+from lxml import etree
 
 from .store import cache_get, cache_put
 
@@ -84,11 +86,16 @@ async def get(url: str, ttl: int = DAY) -> bytes:
                 cache_put(url, r.content)
                 return r.content
             if r.status_code == 404:
-                raise NotFound(url)
+                raise NotFound("Not found on SEC EDGAR")
             last = f"HTTP {r.status_code}"
         # 403 and 429 are the SEC's rate-limit answers; back off before retrying.
         await asyncio.sleep(0.8 * (attempt + 1))
     raise Upstream(f"SEC request failed ({last}): {url}")
+
+
+def xml(raw: bytes, **options) -> etree._Element:
+    """Parse XML without expanding entities or following references to other files or hosts."""
+    return etree.fromstring(raw, etree.XMLParser(resolve_entities=False, no_network=True, **options))
 
 
 async def get_json(url: str, ttl: int = DAY):
@@ -111,5 +118,13 @@ def cik10(cik: int | str) -> str:
     return str(int(cik)).zfill(10)
 
 
+ACCESSION = re.compile(r"\d{10}-\d{2}-\d{6}")
+FILE_NAME = re.compile(r"[\w.\-~&()+, ]+(?:/[\w.\-~&()+, ]+)*")
+
+
 def archive_url(cik: int | str, accession: str, name: str = "") -> str:
+    """URL of a file inside one filing's folder. The accession and name can come from the address
+    bar, so anything that could point outside that folder is refused."""
+    if not ACCESSION.fullmatch(accession) or (name and (not FILE_NAME.fullmatch(name) or ".." in name)):
+        raise NotFound("No such document in this filing")
     return f"https://www.sec.gov/Archives/edgar/data/{int(cik)}/{accession.replace('-', '')}/{name}"

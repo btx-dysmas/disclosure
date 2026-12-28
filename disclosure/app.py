@@ -2,15 +2,19 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 import os
+import re
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 
 from . import compare, companies, document, filings, financials, insiders, insights, ownership, risk, search, segments, timeline, xbrl
 from .sec import NotFound, Upstream
 
 app = FastAPI(title="Disclosure", docs_url="/api/docs", openapi_url="/api/openapi.json")
+log = logging.getLogger("disclosure")
+QUERY_LIMIT = 200  # characters; EDGAR full-text search takes phrases, not documents
 
 
 @app.exception_handler(404)
@@ -26,7 +30,8 @@ async def not_found(_: Request, e: NotFound):
 
 @app.exception_handler(Upstream)
 async def upstream(_: Request, e: Upstream):
-    return JSONResponse({"detail": str(e)}, status_code=502)
+    log.warning("upstream: %s", e)
+    return JSONResponse({"detail": "SEC EDGAR did not respond. Try again in a minute."}, status_code=502)
 
 
 def cached(body, seconds: int = 3600):
@@ -36,7 +41,7 @@ def cached(body, seconds: int = 3600):
 
 @app.get("/api/search")
 async def search_companies(q: str):
-    return cached(await companies.search(q), 3600)
+    return cached(await companies.search(q[:QUERY_LIMIT]), 3600)
 
 
 @app.get("/api/health")
@@ -48,7 +53,7 @@ async def health():
 @app.get("/api/latest")
 async def latest_filings(form: str = "10-K"):
     """Newest filings across EDGAR for the dashboard feed."""
-    return cached(await filings.latest(form), 600)
+    return cached(await filings.latest(form[:20]), 600)
 
 
 @app.get("/api/company/{key}")
@@ -101,13 +106,16 @@ async def fulltext(key: str, q: str, forms: str = "10-K,10-Q", start: str = "200
     """Filings that mention a phrase, newest first, with excerpts from the top results."""
     from datetime import date
 
+    end = end or date.today().isoformat()
+    if not all(re.fullmatch(r"\d{4}-\d{2}-\d{2}", d) for d in (start, end)):
+        raise HTTPException(422, "Dates must look like 2024-01-31")
     cik = await companies.resolve(key)
-    return cached(await search.search(cik, q, forms, start, end or date.today().isoformat(), min(detail, 12)), 3600)
+    return cached(await search.search(cik, q[:QUERY_LIMIT], forms[:QUERY_LIMIT], start, end, max(0, min(detail, 12))), 3600)
 
 
 @app.get("/api/filing/{key}/{accession}/excerpts")
 async def filing_excerpts(key: str, accession: str, q: str, doc: str):
-    return cached(await search.excerpts(await companies.resolve(key), accession, doc, q, 5), 86400)
+    return cached(await search.excerpts(await companies.resolve(key), accession, doc, q[:QUERY_LIMIT], 5), 86400)
 
 
 @app.get("/api/company/{key}/risks")

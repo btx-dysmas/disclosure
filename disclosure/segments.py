@@ -87,7 +87,7 @@ async def _facts(cik: int, accession: str) -> dict | None:
     inst, meta = await _files(cik, accession)
     if not inst:
         return None
-    root = etree.fromstring(await sec.get(sec.archive_url(cik, accession, inst), DAY * 30), etree.XMLParser(huge_tree=True, recover=True))
+    root = sec.xml(await sec.get(sec.archive_url(cik, accession, inst), DAY * 30), huge_tree=True, recover=True)
     labels = {}
     if meta:
         try:

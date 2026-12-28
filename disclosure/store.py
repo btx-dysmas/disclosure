@@ -16,6 +16,8 @@ import zlib
 _DIR = "/tmp" if os.environ.get("VERCEL") else os.path.join(os.path.dirname(os.path.dirname(__file__)), ".cache")
 PATH = os.environ.get("DISCLOSURE_CACHE") or os.path.join(_DIR, "disclosure.db")
 
+TMP_LIMIT = 300 * 1024 * 1024  # /tmp on Vercel holds 512 MB; filling it would fail every request
+
 _local = threading.local()
 
 
@@ -40,7 +42,14 @@ def cache_get(url: str, ttl: float) -> bytes | None:
 
 def cache_put(url: str, body: bytes) -> None:
     with db() as con:
+        if os.environ.get("VERCEL") and _used(con) > TMP_LIMIT:
+            con.execute("DELETE FROM http")  # freed pages are reused, so the file stops growing
         con.execute("INSERT OR REPLACE INTO http VALUES (?, ?, ?)", (url, time.time(), zlib.compress(body, 6)))
+
+
+def _used(con: sqlite3.Connection) -> int:
+    pages, free, size = (con.execute(f"PRAGMA {k}").fetchone()[0] for k in ("page_count", "freelist_count", "page_size"))
+    return (pages - free) * size
 
 
 def memo_get(key: str, ttl: float):

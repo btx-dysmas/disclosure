@@ -84,10 +84,8 @@ async def latest(form: str = "10-K", count: int = 40) -> list[dict]:
     import re
     from urllib.parse import quote
 
-    from lxml import etree
-
     url = f"https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent&type={quote(form)}&company=&dateb=&owner=include&start=0&count={count}&output=atom"
-    root = etree.fromstring(await sec.get(url, 600))
+    root = sec.xml(await sec.get(url, 600))
     ns = {"a": "http://www.w3.org/2005/Atom"}
     out, seen = [], set()
     for e in root.findall("a:entry", ns):

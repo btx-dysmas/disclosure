@@ -79,7 +79,7 @@ async def by_accession(q: str) -> dict | None:
 
 async def resolve(key: str) -> int:
     """A ticker or CIK from a URL to a CIK."""
-    if key.isdigit():
+    if key.isascii() and key.isdigit() and len(key) <= 10:
         return int(key)
     t = norm_ticker(key)
     for r in await index():

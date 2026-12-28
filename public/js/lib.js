@@ -118,6 +118,8 @@ export function loadPlotly() {
     plotly = new Promise((resolve, reject) => {
       const s = document.createElement("script");
       s.src = "https://cdn.jsdelivr.net/npm/plotly.js-basic-dist-min@3.1.0/plotly-basic.min.js";
+      s.integrity = "sha384-7U7ehGKdL5gsFu89O1kYrHLPKpTf6BJ1bIe+nke+R5+CpdiuJCH2K/TG9JuNqq5l"; // the browser refuses the file if it ever changes
+      s.crossOrigin = "anonymous";
       s.onload = () => resolve(window.Plotly);
       s.onerror = () => { plotly = null; reject(new Error("Chart library failed to load")); };
       document.head.appendChild(s);

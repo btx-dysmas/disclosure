@@ -3,8 +3,6 @@ from __future__ import annotations
 
 import asyncio
 
-from lxml import etree
-
 from . import sec
 from .companies import submissions
 from .sec import DAY, HOUR
@@ -30,7 +28,7 @@ def _num(el, path: str) -> float | None:
 
 
 def parse(xml: bytes, meta: dict) -> list[dict]:
-    root = etree.fromstring(xml, etree.XMLParser(recover=True))
+    root = sec.xml(xml, recover=True)
     owners = []
     for o in root.findall("reportingOwner"):
         rel = o.find("reportingOwnerRelationship")
